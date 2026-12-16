@@ -8,26 +8,28 @@
 <title>图床</title>
 <style>
   :root{
-    --bg:#fff9fb;
-    --card:#fff;
     --ink:#2a2428;
     --muted:#8a7a82;
     --pink:#ff4d8d;
     --pink-soft:#ffb3d0;
-    --radius:16px;
+    --radius:14px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
-    background:
-      radial-gradient(circle at 4px 4px, rgba(255,77,141,0.12) 0 1.2px, transparent 1.5px) 0 0/8px 8px,
-      linear-gradient(180deg,#fff9fb 0%,#fff1f7 100%);
     color:var(--ink);
+    min-height:100vh;
     padding:14px 12px 40px;
     max-width:920px;
     margin:0 auto;
+    /* 整页统一一张网点纸，只铺这一次 */
+    background:
+      radial-gradient(circle at 4px 4px, rgba(255,77,141,0.14) 0 1.2px, transparent 1.5px) 0 0/8px 8px,
+      linear-gradient(180deg,#fff9fb 0%,#fff1f7 100%);
+    background-attachment:fixed;
   }
+
   .topbar{
     display:flex;align-items:center;justify-content:space-between;
     margin-bottom:12px;
@@ -44,10 +46,11 @@
   .gear{
     width:34px;height:34px;border-radius:50%;
     border:1.5px solid var(--ink);
-    background:#fff;color:var(--ink);
+    background:rgba(255,255,255,0.86);
+    color:var(--ink);
     display:flex;align-items:center;justify-content:center;
     cursor:pointer;
-    box-shadow:2px 2px 0 rgba(42,36,40,0.35);
+    box-shadow:2px 2px 0 rgba(42,36,40,0.22);
     transition:transform .1s;
   }
   .gear:active{transform:translate(2px,2px);box-shadow:none}
@@ -56,7 +59,7 @@
   /* 文件夹标签 */
   .tabs{
     display:flex;gap:8px;overflow-x:auto;
-    padding-bottom:6px;margin-bottom:12px;
+    padding-bottom:6px;margin-bottom:14px;
     -webkit-overflow-scrolling:touch;
     scrollbar-width:none;
   }
@@ -66,18 +69,18 @@
     padding:7px 12px;
     border-radius:999px;
     border:1.5px solid var(--ink);
-    background:#fff;
+    background:rgba(255,255,255,0.78);
     color:var(--ink);
     font-size:12px;font-weight:700;
     white-space:nowrap;
-    box-shadow:2px 2px 0 rgba(255,77,141,0.45);
+    box-shadow:2px 2px 0 rgba(255,77,141,0.35);
     cursor:pointer;
     display:flex;align-items:center;gap:6px;
     transition:transform .1s, background .15s;
   }
   .tab.active{
     background:var(--pink);color:#fff;
-    box-shadow:2px 2px 0 rgba(42,36,40,0.45);
+    box-shadow:2px 2px 0 rgba(42,36,40,0.35);
   }
   .tab:active{transform:translate(2px,2px);box-shadow:none}
   .tab .del{
@@ -88,25 +91,23 @@
   }
   .tab .del svg{width:9px;height:9px;display:block}
 
-  /* 内容区 */
+  /* 图片网格：透明底，让整页网点连续透过来 */
   .grid{
     display:grid;
     grid-template-columns:repeat(auto-fill,minmax(116px,1fr));
     gap:10px;
   }
   .item{
-    background:#fff;
-    border:1.5px solid var(--ink);
+    background:rgba(255,255,255,0.55);
+    border:1.4px solid var(--ink);
     border-radius:12px;
     overflow:hidden;
-    box-shadow:3px 3px 0 rgba(255,77,141,0.45);
+    box-shadow:2.5px 2.5px 0 rgba(255,77,141,0.32);
     display:flex;flex-direction:column;
   }
   .thumb{
     width:100%;aspect-ratio:1/1;
-    background:
-      radial-gradient(circle at 4px 4px, rgba(255,77,141,0.15) 0 1.2px, transparent 1.5px) 0 0/8px 8px,
-      #fff5fa;
+    background:rgba(255,245,250,0.45);
     display:flex;align-items:center;justify-content:center;
     overflow:hidden;
   }
@@ -116,19 +117,26 @@
     font-size:10px;color:var(--muted);
     word-break:break-all;line-height:1.35;
   }
-  .item-actions{display:flex;gap:6px;padding:0 8px 8px}
+  .item-actions{display:flex;gap:5px;padding:0 8px 8px}
   .item-actions button{
     flex:1;padding:6px 0;
     border-radius:7px;
     border:1.2px solid var(--ink);
-    background:#fff;color:var(--ink);
-    font-size:10px;font-weight:700;
+    background:rgba(255,255,255,0.86);
+    color:var(--ink);
+    font-size:9.5px;font-weight:700;
     cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:4px;
-    box-shadow:1.5px 1.5px 0 rgba(42,36,40,0.25);
+    display:flex;align-items:center;justify-content:center;gap:3px;
+    box-shadow:1.5px 1.5px 0 rgba(42,36,40,0.18);
   }
-  .item-actions button svg{width:10px;height:10px;display:block}
+  .item-actions button svg{width:9px;height:9px;display:block}
   .item-actions button:active{transform:translate(1.5px,1.5px);box-shadow:none}
+  .item-actions button.del-btn{
+    color:#c6284b;
+    border-color:#c6284b;
+    box-shadow:1.5px 1.5px 0 rgba(198,40,75,0.20);
+  }
+  .item-actions button:disabled{opacity:.5;pointer-events:none}
 
   .empty,.loading{
     text-align:center;
@@ -136,7 +144,7 @@
     padding:36px 0;
   }
 
-  /* 设置抽屉 */
+  /* 设置抽屉：纯白，不再叠网点 */
   .backdrop{
     position:fixed;inset:0;
     background:rgba(42,36,40,0.35);
@@ -149,7 +157,7 @@
   .backdrop.open{opacity:1;pointer-events:auto}
   .sheet{
     position:fixed;left:0;right:0;bottom:0;
-    background:#fff9fb;
+    background:#fffafc;
     border-top-left-radius:22px;
     border-top-right-radius:22px;
     border-top:2px solid var(--ink);
@@ -192,12 +200,12 @@
     background:#fff;color:var(--ink);
     font-size:12px;font-weight:700;cursor:pointer;
     display:flex;align-items:center;justify-content:center;gap:6px;
-    box-shadow:2px 2px 0 rgba(42,36,40,0.35);
+    box-shadow:2px 2px 0 rgba(42,36,40,0.28);
   }
   .btn svg{width:12px;height:12px;display:block}
   .btn.primary{
     background:var(--pink);color:#fff;
-    box-shadow:2px 2px 0 rgba(42,36,40,0.5);
+    box-shadow:2px 2px 0 rgba(42,36,40,0.42);
   }
   .btn:active{transform:translate(2px,2px);box-shadow:none}
   .hint{font-size:10px;color:var(--muted);margin-top:8px;line-height:1.5}
@@ -258,7 +266,7 @@
     </div>
   </div>
 
-  <label>GitHub Token（只存本机，不上传）</label>
+  <label>GitHub Token（需 Contents 读写权限，只存本机）</label>
   <input id="fToken" type="password" placeholder="ghp_... / github_pat_..." autocomplete="off">
 
   <div class="btn-row">
@@ -277,7 +285,7 @@
   </div>
 
   <div class="hint">
-    保存后会在标签栏出现这个文件夹。配置只存你手机本地，页面源码里没有仓库名和 Token。别人打开只会看到空标签页。
+    保存后会在标签栏出现这个文件夹。配置只存你手机本地，页面源码里没有仓库名和 Token。删除图片会同时删 GitHub 仓库原图，Token 需要 Contents 读写权限。
   </div>
 </div>
 
@@ -416,6 +424,7 @@ function renderContent(){
     const links = makeLinks(f, it.path);
     const card = document.createElement('div');
     card.className = 'item';
+    card.dataset.path = it.path;
     card.innerHTML = `
       <div class="thumb"><img loading="lazy" src="${links.jsdelivr}" alt="${it.name}"></div>
       <div class="meta">${it.name}</div>
@@ -432,6 +441,12 @@ function renderContent(){
             <path d="M8 6 3 12l5 6M16 6l5 6-5 6M14 4l-4 16"/>
           </svg>
           Raw
+        </button>
+        <button class="del-btn" data-delete="${it.path}" data-sha="${it.sha}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>
+          </svg>
+          删
         </button>
       </div>
     `;
@@ -470,6 +485,30 @@ function fetchFolder(folder){
   return fetchAll(folder, folder.path || '');
 }
 
+async function deleteFile(folder, path, sha){
+  const { owner, name } = parseRepo(folder.repo);
+  const branch = folder.branch || 'main';
+  const headers = {
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + (folder.token || '')
+  };
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/contents/${encPath(path)}`;
+  const res = await fetch(url, {
+    method: 'DELETE',
+    headers,
+    body: JSON.stringify({
+      message: `delete ${path}`,
+      sha,
+      branch
+    })
+  });
+  if(!res.ok){
+    const text = await res.text();
+    throw new Error(`${res.status} ${res.statusText} ${text.slice(0,80)}`);
+  }
+}
+
 async function copy(text){
   try{
     await navigator.clipboard.writeText(text);
@@ -490,9 +529,32 @@ function renderAll(){
   renderContent();
 }
 
-document.addEventListener('click', e=>{
-  const btn = e.target.closest('button[data-copy]');
-  if(btn) copy(btn.dataset.copy);
+document.addEventListener('click', async e=>{
+  const copyBtn = e.target.closest('button[data-copy]');
+  if(copyBtn){ copy(copyBtn.dataset.copy); return; }
+
+  const delBtn = e.target.closest('button[data-delete]');
+  if(delBtn){
+    const path = delBtn.dataset.delete;
+    const sha = delBtn.dataset.sha;
+    const f = state.folders[state.active];
+    if(!f) return;
+    if(!f.token){
+      toast('删除需要 Token（Contents 读写）', false);
+      return;
+    }
+    if(!confirm(`删除仓库原图？\n${path}`)) return;
+    delBtn.disabled = true;
+    try{
+      await deleteFile(f, path, sha);
+      state.cache[f.name] = (state.cache[f.name] || []).filter(x=>x.path !== path);
+      renderContent();
+      toast('已删除原图');
+    }catch(err){
+      delBtn.disabled = false;
+      toast('删除失败：' + err.message, false);
+    }
+  }
 });
 
 function openSheet(){
