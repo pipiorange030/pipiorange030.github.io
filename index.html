@@ -1,385 +1,373 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>群成员展示 | 婵姐这大美妞就适合被诸葛法</title>
-    <style>
-        :root {
-            --primary: #0f172a;
-            --secondary: #1e293b;
-            --accent: #f43f5e;
-            --accent-light: #fb7185;
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --card-bg: rgba(255, 255, 255, 0.05);
-            --border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: var(--text-primary);
-            min-height: 100vh;
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        .header {
-            text-align: center;
-            margin-bottom: 3rem;
-            position: relative;
-        }
-
-        .header::after {
-            content: '';
-            position: absolute;
-            bottom: -1rem;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100px;
-            height: 3px;
-            background: var(--accent);
-            border-radius: 3px;
-        }
-
-        .main-title {
-            font-size: 3rem;
-            font-weight: 800;
-            margin-bottom: 1rem;
-            background: linear-gradient(90deg, var(--accent), var(--accent-light));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            line-height: 1.2;
-        }
-
-        .subtitle {
-            font-size: 1.2rem;
-            color: var(--text-secondary);
-            font-weight: 400;
-        }
-
-        .section-title {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-bottom: 1rem;
-            padding-left: 0.5rem;
-            border-left: 4px solid var(--accent);
-        }
-
-        .group-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--border-color);
-            border-radius: 1.5rem;
-            padding: 2rem;
-            margin-bottom: 3rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-
-        .group-name {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
-            text-align: center;
-            color: var(--accent-light);
-        }
-
-        .group-stats {
-            display: flex;
-            justify-content: center;
-            gap: 2rem;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-        }
-
-        .stat-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-width: 100px;
-        }
-
-        .stat-value {
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--accent);
-            line-height: 1;
-        }
-
-        .stat-label {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 0.5rem;
-        }
-
-        .group-desc {
-            color: var(--text-secondary);
-            text-align: center;
-            max-width: 800px;
-            margin: 0 auto;
-            line-height: 1.8;
-        }
-
-        .members-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-
-        .member-card {
-            background: var(--card-bg);
-            backdrop-filter: blur(10px);
-            border: 1px solid var(--border-color);
-            border-radius: 1rem;
-            padding: 1.5rem;
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .member-card:hover {
-            transform: translateY(-5px);
-            border-color: var(--accent);
-            box-shadow: 0 10px 20px rgba(244, 63, 94, 0.2);
-        }
-
-        .member-avatar {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 1rem;
-            font-size: 2rem;
-            font-weight: 700;
-            color: white;
-        }
-
-        .member-name {
-            font-size: 1.2rem;
-            font-weight: 600;
-            text-align: center;
-            margin-bottom: 0.5rem;
-            word-break: break-all;
-        }
-
-        .member-status {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 999px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            margin-top: 0.5rem;
-        }
-
-        .status-online {
-            background: rgba(74, 222, 128, 0.2);
-            color: #4ade80;
-        }
-
-        .status-offline {
-            background: rgba148, 163, 184, 0.2;
-            color: var(--text-secondary);
-        }
-
-        .featured-member {
-            border: 2px solid var(--accent);
-            background: rgba(244, 63, 94, 0.05);
-        }
-
-        .featured-badge {
-            position: absolute;
-            top: 1rem;
-            right: 1rem;
-            background: var(--accent);
-            color: white;
-            font-size: 0.7rem;
-            padding: 0.25rem 0.75rem;
-            border-radius: 999px;
-            font-weight: 700;
-        }
-
-        @media (max-width: 768px) {
-            .main-title {
-                font-size: 2.2rem;
-            }
-            .group-name {
-                font-size: 1.8rem;
-            }
-            .members-grid {
-                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            }
-        }
-
-        @media (max-width: 480px) {
-            .container {
-                padding: 1.5rem;
-            }
-            .main-title {
-                font-size: 1.8rem;
-            }
-            .group-stats {
-                flex-direction: column;
-                gap: 1rem;
-            }
-            .members-grid {
-                grid-template-columns: 1fr;
-            }
-            .section-title {
-                font-size: 1.5rem;
-            }
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .fade-in {
-            opacity: 0;
-            animation: fadeIn 0.6s ease forwards;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>我的图床</title>
+<style>
+  :root{
+    --bg:#fff9fb;
+    --card:#fff;
+    --ink:#2a2428;
+    --muted:#8a7a82;
+    --pink:#ff4d8d;
+    --pink-soft:#ffb3d0;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    background:
+      radial-gradient(circle at 4px 4px, rgba(255,77,141,0.12) 0 1.2px, transparent 1.5px) 0 0/8px 8px,
+      linear-gradient(180deg,#fff9fb 0%,#fff1f7 100%);
+    color:var(--ink);
+    padding:16px 14px 40px;
+    max-width:900px;
+    margin:0 auto;
+  }
+  h1{
+    font-size:18px;
+    margin:0 0 12px;
+    display:flex;align-items:center;gap:8px;
+  }
+  h1::before{
+    content:'';
+    width:8px;height:8px;border-radius:50%;
+    background:var(--pink);
+    box-shadow:0 0 0 3px rgba(255,77,141,0.18);
+  }
+  .panel{
+    background:var(--card);
+    border:1.5px solid var(--ink);
+    border-radius:var(--radius);
+    padding:14px;
+    box-shadow:4px 4px 0 rgba(255,77,141,0.55);
+    margin-bottom:16px;
+  }
+  label{
+    display:block;
+    font-size:11px;
+    color:var(--muted);
+    margin:10px 0 4px;
+    letter-spacing:.04em;
+  }
+  input,select{
+    width:100%;
+    padding:10px 12px;
+    border:1.5px solid rgba(42,36,40,0.35);
+    border-radius:10px;
+    background:#fff;
+    font-size:14px;
+    color:var(--ink);
+    outline:none;
+  }
+  input:focus,select:focus{
+    border-color:var(--pink);
+    box-shadow:0 0 0 3px rgba(255,77,141,0.15);
+  }
+  .row{display:flex;gap:8px}
+  .row > *{flex:1}
+  .actions{
+    display:flex;gap:8px;margin-top:14px;
+  }
+  button{
+    flex:1;
+    padding:11px 14px;
+    border-radius:10px;
+    border:1.5px solid var(--ink);
+    background:#fff;
+    color:var(--ink);
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    box-shadow:2px 2px 0 rgba(42,36,40,0.35);
+    transition:transform .1s, box-shadow .1s;
+  }
+  button.primary{
+    background:var(--pink);
+    color:#fff;
+    box-shadow:3px 3px 0 rgba(42,36,40,0.55);
+  }
+  button:active{
+    transform:translate(2px,2px);
+    box-shadow:1px 1px 0 rgba(42,36,40,0.35);
+  }
+  button:disabled{opacity:.5;pointer-events:none}
+  .status{
+    font-size:11px;
+    color:var(--muted);
+    margin-top:10px;
+    min-height:16px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:10px;
+  }
+  .item{
+    background:#fff;
+    border:1.5px solid var(--ink);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow:3px 3px 0 rgba(255,77,141,0.45);
+    display:flex;
+    flex-direction:column;
+  }
+  .thumb{
+    width:100%;
+    aspect-ratio:1/1;
+    background:
+      radial-gradient(circle at 4px 4px, rgba(255,77,141,0.15) 0 1.2px, transparent 1.5px) 0 0/8px 8px,
+      #fff5fa;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .thumb img{
+    width:100%;height:100%;object-fit:cover;display:block;
+  }
+  .meta{
+    padding:8px;
+    font-size:10px;
+    color:var(--muted);
+    word-break:break-all;
+    line-height:1.4;
+    border-top:1px solid rgba(42,36,40,0.08);
+  }
+  .item-actions{
+    display:flex;gap:6px;padding:0 8px 8px;
+  }
+  .item-actions button{
+    padding:6px 0;
+    font-size:10px;
+    box-shadow:none;
+    border-width:1px;
+  }
+  .empty{
+    text-align:center;
+    font-size:12px;
+    color:var(--muted);
+    padding:30px 0;
+  }
+  .toast{
+    position:fixed;
+    left:50%;bottom:24px;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink);
+    color:#fff;
+    padding:8px 16px;
+    border-radius:99px;
+    font-size:12px;
+    opacity:0;
+    pointer-events:none;
+    transition:all .2s;
+    z-index:99;
+  }
+  .toast.show{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+</style>
 </head>
 <body>
-    <div class="container">
-        <header class="header fade-in">
-            <h1 class="main-title">婵姐这大美妞就适合被诸葛法</h1>
-            <p class="subtitle">群成员专属展示 · 高端设计呈现</p>
-        </header>
 
-        <div class="group-card fade-in">
-            <h2 class="group-name">朱展信，要健康幸福</h2>
-            <div class="group-stats">
-                <div class="stat-item">
-                    <div class="stat-value" id="member-count">0</div>
-                    <div class="stat-label">成员</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">2026</div>
-                    <div class="stat-label">创建</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value">活跃</div>
-                    <div class="stat-label">状态</div>
-                </div>
-            </div>
-            <p class="group-desc">
-                这是一个由21位成员组成的活跃社交群组，成员们拥有多样的兴趣和独特的个性。
-                群聊名称"朱展信，要健康幸福"寄托了所有成员对彼此的美好祝愿。
-            </p>
-        </div>
+<h1>我的 GitHub 图床</h1>
 
-        <div class="members-section">
-            <h2 class="section-title fade-in">群成员 (21人)</h2>
-            <div class="members-grid" id="membersContainer">
-            </div>
-        </div>
+<div class="panel">
+  <label>GitHub 用户名 / 组织</label>
+  <input id="owner" placeholder="pipiorange030" autocomplete="off">
+
+  <label>仓库名</label>
+  <input id="repo" placeholder="photoroom-public" autocomplete="off">
+
+  <div class="row">
+    <div>
+      <label>分支</label>
+      <input id="branch" value="main" autocomplete="off">
     </div>
+    <div>
+      <label>文件夹路径</label>
+      <input id="path" placeholder="test" autocomplete="off">
+    </div>
+  </div>
 
-    <script>
-        const members = [
-            { name: "搭上A...", status: "online" },
-            { name: "小香猪...", status: "online" },
-            { name: "登陆少...", status: "offline" },
-            { name: "树莓三...", status: "online" },
-            { name: "十八朵...", status: "online" },
-            { name: "不知立场", status: "online" },
-            { name: "不能还...", status: "offline" },
-            { name: "云养俺妹", status: "online" },
-            { name: "小妲极", status: "online" },
-            { name: "余鲨鲨鲨", status: "online" },
-            { name: "棍铲坤", status: "offline" },
-            { name: "鞍山小...", status: "online" },
-            { name: "护腮宝", status: "online" },
-            { name: "是真呱...", status: "online" },
-            { name: "ovo", status: "online" },
-            { name: "七咩", status: "offline" },
-            { name: "jtddhk...", status: "online" },
-            { name: "婵姐这...", status: "online", featured: true },
-            { name: "Jackey...", status: "online" },
-            { name: "仙草山...", status: "online" },
-            { name: "火龙果...", status: "online" }
-        ];
+  <label>GitHub Token（只读即可，只存本机）</label>
+  <input id="token" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off">
 
-        const avatarColors = [
-            "linear-gradient(135deg, #f43f5e, #8b5cf6)",
-            "linear-gradient(135deg, #8b5cf6, #3b82f6)",
-            "linear-gradient(135deg, #3b82f6, #10b981)",
-            "linear-gradient(135deg, #10b981, #f59e0b)",
-            "linear-gradient(135deg, #f59e0b, #ef4444)"
-        ];
+  <div class="actions">
+    <button class="primary" id="loadBtn">加载图片</button>
+    <button id="saveBtn">保存配置</button>
+    <button id="clearBtn">清空</button>
+  </div>
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const container = document.getElementById('membersContainer');
-            
-            members.forEach((member, index) => {
-                const memberCard = document.createElement('div');
-                memberCard.className = 'member-card fade-in';
-                if (member.featured) {
-                    memberCard.classList.add('featured-member');
-                }
+  <div class="status" id="status"></div>
+</div>
 
-                const colorIndex = index % avatarColors.length;
-                const avatarBg = avatarColors[colorIndex];
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty">还没有加载图片</div>
 
-                let avatarText = member.name.replace(/[^a-zA-Z\u4e00-\u9fa5]/g, '').substring(0, 2);
-                if (!avatarText) avatarText = member.name.substring(0, 2);
+<div class="toast" id="toast"></div>
 
-                memberCard.style.animationDelay = `${index * 0.05}s`;
+<script>
+const $ = id => document.getElementById(id);
+const FIELDS = ['owner','repo','branch','path','token'];
+const IMG_RE = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;
 
-                memberCard.innerHTML = `
-                    ${member.featured ? '<div class="featured-badge">主角</div>' : ''}
-                    <div class="member-avatar" style="background: ${avatarBg}">
-                        ${avatarText}
-                    </div>
-                    <div class="member-name">${member.name}</div>
-                    <div class="member-status ${member.status === 'online' ? 'status-online' : 'status-offline'}">
-                        ${member.status === 'online' ? '在线' : '离线'}
-                    </div>
-                `;
-                container.appendChild(memberCard);
-            });
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(()=>t.classList.remove('show'), 1600);
+}
 
-            function animateCount(element, target) {
-                let current = 0;
-                const increment = target / 50;
-                const timer = setInterval(() => {
-                    current += increment;
-                    if (current >= target) {
-                        current = target;
-                        clearInterval(timer);
-                    }
-                    element.textContent = Math.floor(current);
-                }, 20);
-            }
-            setTimeout(() => {
-                animateCount(document.getElementById('member-count'), members.length);
-            }, 500);
-        });
-    </script>
+function loadConfig(){
+  FIELDS.forEach(f=>{
+    const v = localStorage.getItem('gh_img_' + f);
+    if(v !== null) $(f).value = v;
+  });
+}
+
+function saveConfig(){
+  FIELDS.forEach(f=>{
+    localStorage.setItem('gh_img_' + f, $(f).value.trim());
+  });
+  toast('配置已保存');
+}
+
+async function copy(text){
+  try{
+    await navigator.clipboard.writeText(text);
+    toast('已复制');
+  }catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    toast('已复制');
+  }
+}
+
+function encPath(p){
+  return p.split('/').map(encodeURIComponent).join('/');
+}
+
+function makeLinks(item){
+  const owner = $('owner').value.trim();
+  const repo = $('repo').value.trim();
+  const branch = $('branch').value.trim() || 'main';
+  const path = item.path;
+  const encoded = encPath(path);
+  return {
+    jsdelivr: `https://cdn.jsdelivr.net/gh/${owner}/${repo}@${branch}/${encoded}`,
+    raw: `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encoded}`
+  };
+}
+
+function render(items){
+  const grid = $('grid');
+  const empty = $('empty');
+  grid.innerHTML = '';
+  if(!items.length){
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  items.forEach(it=>{
+    const links = makeLinks(it);
+    const card = document.createElement('div');
+    card.className = 'item';
+    card.innerHTML = `
+      <div class="thumb">
+        <img loading="lazy" src="${links.jsdelivr}" alt="${it.name}">
+      </div>
+      <div class="meta">${it.name}</div>
+      <div class="item-actions">
+        <button data-copy="${links.jsdelivr}">CDN</button>
+        <button data-copy="${links.raw}">Raw</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function fetchAll(path){
+  const owner = $('owner').value.trim();
+  const repo = $('repo').value.trim();
+  const branch = $('branch').value.trim() || 'main';
+  const token = $('token').value.trim();
+
+  if(!owner || !repo){
+    toast('先填用户名和仓库');
+    return [];
+  }
+
+  const headers = { 'Accept': 'application/vnd.github+json' };
+  if(token) headers['Authorization'] = 'Bearer ' + token;
+
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encPath(path)}?ref=${encodeURIComponent(branch)}`;
+  const res = await fetch(url, { headers });
+  if(!res.ok){
+    const text = await res.text();
+    throw new Error(`${res.status} ${res.statusText} ${text.slice(0,120)}`);
+  }
+  const data = await res.json();
+  const arr = Array.isArray(data) ? data : [data];
+
+  let out = [];
+  for(const f of arr){
+    if(f.type === 'dir'){
+      const sub = await fetchAll(f.path);
+      out = out.concat(sub);
+    }else if(f.type === 'file' && IMG_RE.test(f.name)){
+      out.push(f);
+    }
+  }
+  return out;
+}
+
+async function loadImages(){
+  const btn = $('loadBtn');
+  const status = $('status');
+  btn.disabled = true;
+  status.textContent = '加载中...';
+  try{
+    saveConfig();
+    const items = await fetchAll($('path').value.trim());
+    render(items);
+    status.textContent = `共 ${items.length} 张图片`;
+  }catch(e){
+    console.error(e);
+    status.textContent = '加载失败：' + e.message;
+    toast('加载失败');
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-copy]');
+  if(btn) copy(btn.dataset.copy);
+});
+
+$('loadBtn').addEventListener('click', loadImages);
+$('saveBtn').addEventListener('click', saveConfig);
+$('clearBtn').addEventListener('click', ()=>{
+  localStorage.clear();
+  FIELDS.forEach(f=>$(f).value='');
+  $('branch').value = 'main';
+  $('grid').innerHTML = '';
+  $('empty').style.display = 'block';
+  $('status').textContent = '';
+  toast('已清空');
+});
+
+loadConfig();
+</script>
 </body>
 </html>
