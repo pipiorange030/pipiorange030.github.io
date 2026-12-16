@@ -37,14 +37,20 @@
     content:'';width:8px;height:8px;border-radius:50%;background:var(--pink);
     box-shadow:0 0 0 3px rgba(255,77,141,0.18);
   }
-  .gear{
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{
     width:34px;height:34px;border-radius:50%;
     border:1.5px solid var(--ink);background:rgba(255,255,255,0.86);
     color:var(--ink);display:flex;align-items:center;justify-content:center;
-    cursor:pointer;box-shadow:2px 2px 0 rgba(42,36,40,0.22);transition:transform .1s;
+    cursor:pointer;box-shadow:2px 2px 0 rgba(42,36,40,0.22);transition:transform .1s, background .15s;
   }
-  .gear:active{transform:translate(2px,2px);box-shadow:none}
-  .gear svg{width:16px;height:16px;display:block}
+  .icon-btn:active{transform:translate(2px,2px);box-shadow:none}
+  .icon-btn svg{width:16px;height:16px;display:block}
+  .icon-btn.active{
+    background:var(--pink);color:#fff;
+    box-shadow:2px 2px 0 rgba(42,36,40,0.42);
+  }
+  .icon-btn:disabled{opacity:.5;pointer-events:none}
 
   .tabs{
     display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;
@@ -66,6 +72,29 @@
   }
   .tab .del svg{width:9px;height:9px;display:block}
 
+  .move-bar{
+    display:none;
+    align-items:center;justify-content:space-between;gap:8px;
+    background:rgba(255,255,255,0.88);
+    border:1.4px solid var(--ink);
+    border-radius:12px;
+    padding:8px 10px;
+    margin-bottom:12px;
+    box-shadow:2.5px 2.5px 0 rgba(255,77,141,0.35);
+    font-size:12px;
+  }
+  .move-bar.open{display:flex}
+  .move-bar .count{font-weight:700}
+  .move-bar .move-actions{display:flex;gap:6px}
+  .move-bar button{
+    padding:6px 10px;border-radius:8px;border:1.2px solid var(--ink);
+    background:#fff;color:var(--ink);font-size:11px;font-weight:700;cursor:pointer;
+    box-shadow:1.5px 1.5px 0 rgba(42,36,40,0.18);
+  }
+  .move-bar button.primary{background:var(--pink);color:#fff}
+  .move-bar button:active{transform:translate(1.5px,1.5px);box-shadow:none}
+  .move-bar button:disabled{opacity:.5;pointer-events:none}
+
   .grid{display:grid;grid-template-columns:repeat(var(--cols), 1fr);gap:10px}
   .grid.list{display:flex;flex-direction:column;gap:10px}
   .grid.waterfall{
@@ -81,13 +110,33 @@
   }
 
   .item{
+    position:relative;
     background:rgba(255,255,255,0.55);
     border:1.4px solid var(--ink);
     border-radius:12px;
     overflow:hidden;
     box-shadow:2.5px 2.5px 0 rgba(255,77,141,0.32);
     display:flex;flex-direction:column;
+    transition:outline .1s;
   }
+  .item.selected{
+    outline:2px solid var(--pink);
+    outline-offset:1px;
+  }
+  .check{
+    display:none;
+    position:absolute;top:6px;left:6px;z-index:3;
+    width:22px;height:22px;border-radius:6px;
+    border:1.4px solid var(--ink);
+    background:rgba(255,255,255,0.9);
+    align-items:center;justify-content:center;
+    box-shadow:1.5px 1.5px 0 rgba(42,36,40,0.2);
+  }
+  .check svg{width:13px;height:13px;display:block;color:#fff;opacity:0}
+  body.move-mode .check{display:flex}
+  .item.selected .check{background:var(--pink)}
+  .item.selected .check svg{opacity:1}
+
   .thumb{
     width:100%;aspect-ratio:1/1;background:rgba(255,245,250,0.45);
     display:flex;align-items:center;justify-content:center;overflow:hidden;
@@ -112,6 +161,9 @@
   }
   .item-actions button:disabled{opacity:.5;pointer-events:none}
 
+  body.move-mode .item-actions button[data-copy]{pointer-events:none;opacity:.45}
+  body.move-mode .item-actions button.del-btn{pointer-events:none;opacity:.45}
+
   .grid.list .item{flex-direction:row;align-items:center;padding:10px;gap:12px}
   .grid.list .thumb{
     width:var(--list-thumb);height:var(--list-thumb);
@@ -119,6 +171,7 @@
   }
   .grid.list .meta{flex:1;padding:0;border:none;font-size:12px}
   .grid.list .item-actions{padding:0;flex:0 0 auto;width:108px}
+  .grid.list .check{top:8px;left:8px}
 
   .list-thumb-sm{ --list-thumb:52px; }
   .list-thumb-md{ --list-thumb:84px; }
@@ -176,13 +229,34 @@
   .divider{height:1px;background:rgba(42,36,40,0.12);margin:16px 0 6px}
   .cond{display:none}
 
+  .move-sheet{
+    position:fixed;left:0;right:0;bottom:0;background:#fffafc;
+    border-top-left-radius:22px;border-top-right-radius:22px;
+    border-top:2px solid var(--ink);
+    padding:16px 14px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(105%);
+    transition:transform .26s cubic-bezier(.2,.9,.3,1.1);
+    z-index:95;max-height:80vh;overflow-y:auto;
+  }
+  .move-sheet.open{transform:translateY(0)}
+  .move-sheet h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between}
+  .folder-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .folder-opt{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 11px;border-radius:9px;border:1.2px solid var(--ink);
+    background:#fff;font-size:12px;cursor:pointer;
+    box-shadow:1.5px 1.5px 0 rgba(42,36,40,0.16);
+  }
+  .folder-opt:active{transform:translate(1.5px,1.5px);box-shadow:none}
+  .folder-opt .path{color:var(--muted);font-size:10px;word-break:break-all}
+
   .toast{
     position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);
     background:var(--ink);color:#fff;padding:8px 16px;border-radius:99px;
     font-size:12px;opacity:0;pointer-events:none;transition:all .2s;z-index:120;
-    display:flex;align-items:center;gap:6px;
+    display:flex;align-items:center;gap:6px;max-width:88%;text-align:center;
   }
-  .toast svg{width:12px;height:12px;display:block}
+  .toast svg{width:12px;height:12px;display:block;flex:0 0 auto}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
@@ -190,11 +264,27 @@
 
 <div class="topbar">
   <div class="title">图床</div>
-  <div class="gear" id="openSettings" aria-label="设置">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="3"/>
-      <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>
-    </svg>
+  <div class="top-actions">
+    <div class="icon-btn" id="moveToggle" aria-label="移动模式">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7h6l2 2h10v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+        <path d="M9 14h6M12 11v6"/>
+      </svg>
+    </div>
+    <div class="icon-btn" id="openSettings" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<div class="move-bar" id="moveBar">
+  <span class="count" id="moveCount">已选 0 张</span>
+  <div class="move-actions">
+    <button id="cancelMove">取消</button>
+    <button class="primary" id="openMoveSheet">移动到…</button>
   </div>
 </div>
 
@@ -202,6 +292,7 @@
 <div id="content"></div>
 
 <div class="backdrop" id="backdrop"></div>
+
 <div class="sheet" id="sheet">
   <h2>
     <span>设置</span>
@@ -300,7 +391,28 @@
     </button>
   </div>
   <input type="file" id="importFile" accept=".json,application/json" style="display:none">
-  <div class="hint">配置只存手机本地。删除原图需要 Token 具备 Contents 读写权限。</div>
+  <div class="hint">配置只存手机本地。删除/移动原图需要 Token 具备 Contents 读写权限。</div>
+</div>
+
+<div class="move-sheet" id="moveSheet">
+  <h2>
+    <span>移动到</span>
+    <span class="close-x" id="closeMoveSheet" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </svg>
+    </span>
+  </h2>
+  <label>目标文件夹（选择已配置的）</label>
+  <div class="folder-list" id="moveFolderList"></div>
+  <label>或手动输入目标路径</label>
+  <input id="movePathInput" placeholder="例如：test/new" autocomplete="off">
+  <div class="btn-row">
+    <button class="btn primary" id="doMove">确认移动</button>
+  </div>
+  <div class="hint">
+    同名文件：sha 相同视为同一张图直接覆盖；sha 不同自动加 -1 / -2 后缀，不会覆盖别的图。
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -320,7 +432,9 @@ let state = {
   listThumb: 'md',
   wfDensity: 'mid',
   sortBy: 'name',
-  sortDir: 'asc'
+  sortDir: 'asc',
+  moveMode: false,
+  selected: new Set()
 };
 
 function toast(msg, isOk = true){
@@ -331,7 +445,7 @@ function toast(msg, isOk = true){
     + `<span>${msg}</span>`;
   t.classList.add('show');
   clearTimeout(t._t);
-  t._t = setTimeout(()=>t.classList.remove('show'), 1500);
+  t._t = setTimeout(()=>t.classList.remove('show'), 2000);
 }
 
 function load(){
@@ -410,6 +524,8 @@ function renderTabs(){
         return;
       }
       state.active = i;
+      state.selected.clear();
+      updateMoveBar();
       renderAll();
     });
     tabs.appendChild(el);
@@ -419,6 +535,8 @@ function renderTabs(){
 function removeFolder(i){
   state.folders.splice(i, 1);
   if(state.active >= state.folders.length) state.active = Math.max(0, state.folders.length - 1);
+  state.selected.clear();
+  updateMoveBar();
   save();
   renderAll();
 }
@@ -431,6 +549,21 @@ function sortItems(items){
     if(state.sortBy === 'size') return ((a.size || 0) - (b.size || 0)) * dir;
     return 0;
   });
+}
+
+function updateMoveBar(){
+  $('moveCount').textContent = `已选 ${state.selected.size} 张`;
+  $('openMoveSheet').disabled = state.selected.size === 0;
+}
+
+function toggleMoveMode(on){
+  state.moveMode = on;
+  if(!on) state.selected.clear();
+  document.body.classList.toggle('move-mode', on);
+  $('moveToggle').classList.toggle('active', on);
+  $('moveBar').classList.toggle('open', on);
+  updateMoveBar();
+  renderContent();
 }
 
 function renderContent(){
@@ -477,8 +610,14 @@ function renderContent(){
   items.forEach(it=>{
     const links = makeLinks(f, it.path);
     const card = document.createElement('div');
-    card.className = 'item';
+    card.className = 'item' + (state.selected.has(it.path) ? ' selected' : '');
+    card.dataset.path = it.path;
     card.innerHTML = `
+      <div class="check" aria-label="选择">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5"/>
+        </svg>
+      </div>
       <div class="thumb"><img loading="lazy" src="${links.jsdelivr}" alt="${it.name}"></div>
       <div class="meta">${it.name}</div>
       <div class="item-actions">
@@ -570,6 +709,94 @@ async function deleteFile(folder, path, sha){
   }
 }
 
+async function getContent(folder, path){
+  const { owner, name } = parseRepo(folder.repo);
+  const branch = folder.branch || 'main';
+  const headers = { 'Accept': 'application/vnd.github+json' };
+  if(folder.token) headers['Authorization'] = 'Bearer ' + folder.token;
+
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/contents/${encPath(path)}?ref=${encodeURIComponent(branch)}`;
+  const res = await fetch(url, { headers });
+  if(!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  return res.json();
+}
+
+async function putFile(folder, path, base64, message, sha){
+  const { owner, name } = parseRepo(folder.repo);
+  const branch = folder.branch || 'main';
+  const headers = {
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + (folder.token || '')
+  };
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}/contents/${encPath(path)}`;
+  const body = { message, content: base64, branch };
+  if(sha) body.sha = sha;
+  const res = await fetch(url, { method:'PUT', headers, body: JSON.stringify(body) });
+  if(!res.ok){
+    const text = await res.text();
+    throw new Error(`${res.status} ${res.statusText} ${text.slice(0,80)}`);
+  }
+  return res.json();
+}
+
+async function pathExists(folder, path){
+  try{
+    const data = await getContent(folder, path);
+    return { exists: true, sha: data.sha };
+  }catch(e){
+    if(String(e.message).startsWith('404')) return { exists: false };
+    throw e;
+  }
+}
+
+function addSuffix(path, n){
+  const idx = path.lastIndexOf('/');
+  const dir = idx >= 0 ? path.slice(0, idx + 1) : '';
+  const file = idx >= 0 ? path.slice(idx + 1) : path;
+  const dot = file.lastIndexOf('.');
+  if(dot > 0){
+    return `${dir}${file.slice(0, dot)}-${n}${file.slice(dot)}`;
+  }
+  return `${dir}${file}-${n}`;
+}
+
+async function moveOne(folder, item, targetDir){
+  const srcPath = item.path;
+  const fileName = srcPath.split('/').pop();
+  let targetPath = `${targetDir.replace(/\/+$/,'')}/${fileName}`;
+  const src = await getContent(folder, srcPath);
+
+  const exist = await pathExists(folder, targetPath);
+  if(exist.exists){
+    if(exist.sha === src.sha){
+      // 同一张图，跳过写入，直接删原文件
+      await deleteFile(folder, srcPath, src.sha);
+      return { ok: true, targetPath, same: true };
+    }
+    // 不同图同名，加后缀直到不冲突
+    let n = 1;
+    while(true){
+      const tryPath = addSuffix(targetPath, n);
+      const chk = await pathExists(folder, tryPath);
+      if(!chk.exists){
+        targetPath = tryPath;
+        break;
+      }
+      if(chk.sha === src.sha){
+        await deleteFile(folder, srcPath, src.sha);
+        return { ok: true, targetPath: tryPath, same: true };
+      }
+      n++;
+      if(n > 99) throw new Error('同名后缀过多');
+    }
+  }
+
+  await putFile(folder, targetPath, src.content, `move ${srcPath} -> ${targetPath}`, exist.exists ? exist.sha : undefined);
+  await deleteFile(folder, srcPath, src.sha);
+  return { ok: true, targetPath };
+}
+
 async function copy(text){
   try{
     await navigator.clipboard.writeText(text);
@@ -591,6 +818,16 @@ function renderAll(){
 }
 
 document.addEventListener('click', async e=>{
+  const card = e.target.closest('.item');
+  if(state.moveMode && card && !e.target.closest('button')){
+    const p = card.dataset.path;
+    if(state.selected.has(p)) state.selected.delete(p);
+    else state.selected.add(p);
+    card.classList.toggle('selected', state.selected.has(p));
+    updateMoveBar();
+    return;
+  }
+
   const copyBtn = e.target.closest('button[data-copy]');
   if(copyBtn){ copy(copyBtn.dataset.copy); return; }
 
@@ -647,7 +884,84 @@ function closeSheet(){
 
 $('openSettings').addEventListener('click', openSheet);
 $('closeSettings').addEventListener('click', closeSheet);
-$('backdrop').addEventListener('click', closeSheet);
+$('backdrop').addEventListener('click', ()=>{
+  closeSheet();
+  closeMoveSheet();
+});
+
+$('moveToggle').addEventListener('click', ()=>toggleMoveMode(!state.moveMode));
+$('cancelMove').addEventListener('click', ()=>toggleMoveMode(false));
+
+function openMoveSheet(){
+  const list = $('moveFolderList');
+  list.innerHTML = '';
+  const cur = state.folders[state.active];
+  state.folders.forEach(f=>{
+    if(f === cur) return;
+    const el = document.createElement('div');
+    el.className = 'folder-opt';
+    el.innerHTML = `<span>${f.name}</span><span class="path">${f.path || ''}</span>`;
+    el.addEventListener('click', ()=>{
+      $('movePathInput').value = f.path || '';
+    });
+    list.appendChild(el);
+  });
+  $('backdrop').classList.add('open');
+  $('moveSheet').classList.add('open');
+}
+function closeMoveSheet(){
+  $('moveSheet').classList.remove('open');
+  if(!$('sheet').classList.contains('open')) $('backdrop').classList.remove('open');
+}
+
+$('openMoveSheet').addEventListener('click', openMoveSheet);
+$('closeMoveSheet').addEventListener('click', closeMoveSheet);
+
+$('doMove').addEventListener('click', async ()=>{
+  const f = state.folders[state.active];
+  if(!f) return;
+  if(!f.token){ toast('移动需要 Token（Contents 读写）', false); return; }
+  const targetDir = $('movePathInput').value.trim();
+  if(!targetDir){ toast('填一下目标路径', false); return; }
+  const selected = Array.from(state.selected);
+  if(!selected.length){ toast('还没选图片', false); return; }
+
+  const items = (state.cache[f.name] || []).filter(x=>selected.includes(x.path));
+  if(!items.length){ toast('选中的文件不在当前列表', false); return; }
+
+  if(!confirm(`移动 ${items.length} 张到\n${targetDir}\n？`)) return;
+
+  const btn = $('doMove');
+  btn.disabled = true;
+  let ok = 0, fail = 0;
+  const movedPaths = new Set();
+
+  for(let i=0;i<items.length;i++){
+    const it = items[i];
+    toast(`移动中 ${i+1}/${items.length}…`);
+    try{
+      await moveOne(f, it, targetDir);
+      ok++;
+      movedPaths.add(it.path);
+    }catch(err){
+      fail++;
+      console.error('move fail', it.path, err);
+    }
+  }
+
+  state.cache[f.name] = (state.cache[f.name] || []).filter(x=>!movedPaths.has(x.path));
+  state.selected.clear();
+  updateMoveBar();
+  closeMoveSheet();
+  renderContent();
+
+  if(fail === 0){
+    toast(`已移动 ${ok} 张`);
+  }else{
+    toast(`成功 ${ok} 张，失败 ${fail} 张，请重试失败项`, false);
+  }
+  btn.disabled = false;
+});
 
 $('viewMode').addEventListener('change', e=>{
   state.viewMode = e.target.value;
@@ -679,6 +993,8 @@ $('addFolder').addEventListener('click', ()=>{
     state.folders.push(folder);
   }
   state.active = state.folders.findIndex(f=>f.name === name);
+  state.selected.clear();
+  updateMoveBar();
   save();
   closeSheet();
   renderAll();
@@ -690,6 +1006,11 @@ $('resetAll').addEventListener('click', ()=>{
   state.folders = [];
   state.cache = {};
   state.active = 0;
+  state.selected.clear();
+  state.moveMode = false;
+  document.body.classList.remove('move-mode');
+  $('moveToggle').classList.remove('active');
+  $('moveBar').classList.remove('open');
   localStorage.removeItem(LS_KEY);
   localStorage.removeItem(LS_VIEW);
   state.viewMode = 'grid';
@@ -738,6 +1059,8 @@ $('importFile').addEventListener('change', e=>{
       if(data.sortBy) state.sortBy = data.sortBy;
       state.active = 0;
       state.cache = {};
+      state.selected.clear();
+      updateMoveBar();
       save();
       saveView();
       closeSheet();
